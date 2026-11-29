@@ -413,6 +413,20 @@ describe("grouping", () => {
     ]);
   });
 
+  const spoken = (texts: string[]) => texts.map((text, i) => ({ start: i * 0.3, end: i * 0.3 + 0.25, text }));
+
+  it("attaches punctuation that came as a word of its own to the word before", () => {
+    const words = spoken(["Then", ",", "wait", "...", "really", "?!", "Yes", "."]);
+    expect(groupWordsIntoSegments(words).map((segment) => segment.text)).toEqual(["Then, wait... really?! Yes."]);
+  });
+
+  it.each(["Add it to .gitignore first.", "Copy the .env file.", "We ship .NET 8 today.", "It costs .99 a month.", "The app is on :3000 now."])(
+    "keeps the space before a word that starts with punctuation: %s",
+    (sentence) => {
+      expect(groupWordsIntoSegments(spoken(sentence.split(" "))).map((segment) => segment.text)).toEqual([sentence]);
+    },
+  );
+
   it.each([
     "done.",
     "done!",
