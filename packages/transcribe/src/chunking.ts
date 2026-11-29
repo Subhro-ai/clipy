@@ -293,6 +293,13 @@ export interface TimedWord {
 const SENTENCE_END = /[.!?…。！？]["'’”)\]}」』）]?$/;
 
 /**
+ * The space before punctuation that came as a word of its own ("Then ," ->
+ * "Then,"). Only a whole word of punctuation: a word that merely starts with
+ * it (".env", ".NET", ".99", ":3000") keeps its space.
+ */
+const SPACE_BEFORE_PUNCTUATION = /\s+([,.!?;:]+)(?=\s|$)/g;
+
+/**
  * Group words into readable segments: break at a speaker change, at a sentence
  * end once a segment has a few seconds in it, at a long pause, or once it runs
  * too long.
@@ -307,7 +314,7 @@ export function groupWordsIntoSegments(words: TimedWord[], joiner = " "): Relati
       .map((w) => w.text.trim())
       .filter(Boolean)
       .join(joiner)
-      .replace(/\s+([,.!?;:])/g, "$1")
+      .replace(SPACE_BEFORE_PUNCTUATION, "$1")
       .trim();
     if (text) {
       segs.push({
